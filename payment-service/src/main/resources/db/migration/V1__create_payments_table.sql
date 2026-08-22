@@ -1,0 +1,11 @@
+CREATE TABLE payments(
+
+    id BIGSERIAL PRIMARY KEY,
+    booking_id BIGINT NOT NULL,
+    total_amount NUMERIC(10,2) NOT NULL,
+    payment_status VARCHAR(50) NOT NULL,
+    payment_method VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+
+);

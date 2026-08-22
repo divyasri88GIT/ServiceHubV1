@@ -11,18 +11,18 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/provider-service/api")
+@RequestMapping("/api/provider")
 @RequiredArgsConstructor
 public class ProviderController {
 
     private final ProviderService providerService;
 
-    @PostMapping("/provider")
+    @PostMapping("/")
     public ProviderResponse createProvider(@RequestBody ProviderRequest request) {
         return providerService.createProvider("auth0|demo-user", request);
     }
 
-    @GetMapping("/provider/{id}")
+    @GetMapping("/{id}")
     public ProviderResponse getProvider(@PathVariable Long id) {
         return providerService.getProvider(id);
     }
@@ -32,7 +32,7 @@ public class ProviderController {
         return providerService.getAllProviders();
     }
 
-    @PutMapping("/provider/{id}")
+    @PutMapping("/{id}")
     public ProviderResponse updateProvider(@PathVariable Long id, @RequestBody ProviderRequest request) {
         return providerService.updateProvider(id, request);
     }

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 @Component
-//@RequiredArgsConstructor
 public class ProviderServiceClient {
 
 
@@ -23,7 +22,7 @@ public class ProviderServiceClient {
         return restClientBuilder.build()
                 .get()
                 .uri(
-                        "http://provider-service/provider-service/api/{offeringId}/offering",
+                        "http://provider-service/api/provider/{offeringId}/offering",
                         offeringId
                 )
                 .retrieve()
@@ -34,7 +33,7 @@ public class ProviderServiceClient {
         return restClientBuilder.build()
                 .get()
                 .uri(
-                        "http://provider-service/provider-service/api/{slotId}/slot",
+                        "http:///provider-service/api/provider/{slotId}/slot",
                         slotId
                 )
                 .retrieve()

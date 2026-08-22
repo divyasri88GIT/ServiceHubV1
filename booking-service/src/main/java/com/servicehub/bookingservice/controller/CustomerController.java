@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("booking-service/api")
+@RequestMapping("/api/booking")
 public class CustomerController {
 
     private final CustomerService customerService;

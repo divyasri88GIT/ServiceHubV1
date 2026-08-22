@@ -12,14 +12,14 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/provider-service/api")
+@RequestMapping("/api/provider")
 @RequiredArgsConstructor
 public class CategoryController {
 
     private final CategoryService service;
     private final OfferingService offeringService;
 
-    @PostMapping
+    @PostMapping("/category")
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse create(@RequestBody CategoryRequest request) {
 
@@ -36,12 +36,6 @@ public class CategoryController {
 
         return service.getById(id);
     }
-
-//    @GetMapping("/offerings")
-//    public List<OfferingResponse> getAllOfferings() {
-//
-//        return offeringService.getAll();
-//    }
 
     @GetMapping("/{categoryId}/offerings")
     public List<OfferingResponse> getOfferingsByCategory(@PathVariable Long categoryId) {

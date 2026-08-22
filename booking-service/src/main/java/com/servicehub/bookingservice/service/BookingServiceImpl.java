@@ -29,13 +29,9 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public BookingResponse createBooking(BookingRequest request) {
 
-        OfferingResponse offering = providerServiceClient.getOffering(
-                        request.offeringId()
-                );
+        OfferingResponse offering = providerServiceClient.getOffering(request.offeringId());
 
-        AvailabilitySlotResponse slot = providerServiceClient.getSlot(
-                        request.slotId()
-                );
+        AvailabilitySlotResponse slot = providerServiceClient.getSlot(request.slotId());
 
         if (!slot.available()) {
             throw new SlotUnavailableException();
@@ -61,6 +57,14 @@ public class BookingServiceImpl implements BookingService {
 
         booking = bookingRepository.save(booking);
 
+        return bookingMapper.toResponse(booking);
+    }
+
+    @Override
+    public BookingResponse getBookingDetails(Long id)
+    {
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Booking not found"));
         return bookingMapper.toResponse(booking);
     }
 }
