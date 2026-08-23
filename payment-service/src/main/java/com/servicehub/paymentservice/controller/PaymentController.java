@@ -11,30 +11,30 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/payment-service/api")
+@RequestMapping("/api/payment")
 @RequiredArgsConstructor
 public class PaymentController {
 
     private final PaymentService paymentService;
 
-    @PostMapping("/payment")
+    @PostMapping("/")
     public ResponseEntity<PaymentResponse> initiatePayment(@Valid @RequestBody PaymentRequest request) {
         PaymentResponse response = paymentService.initiatePayment(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @PatchMapping("/payment/{id}")
+    @PatchMapping("/{id}")
     public ResponseEntity<PaymentResponse> updatePaymentStatus(@PathVariable Long id,
             @Valid @RequestBody UpdateStatusRequest request) {
         return ResponseEntity.ok(paymentService.updatePaymentStatus(request, id));
     }
 
-    @GetMapping("/payment/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<PaymentResponse> getPaymentDetailsByPaymentId(@PathVariable Long id) {
         return ResponseEntity.ok(paymentService.getPaymentDetailsByPaymentId(id));
     }
 
-    @GetMapping("/payment/booking/{bookingId}")
+    @GetMapping("/booking/{bookingId}")
     public ResponseEntity<PaymentResponse> getPaymentDetailsByBookingId(@PathVariable Long bookingId) {
         return ResponseEntity.ok(paymentService.getPaymentDetailsByBookingId(bookingId));
     }

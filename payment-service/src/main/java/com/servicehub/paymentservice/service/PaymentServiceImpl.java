@@ -9,11 +9,14 @@ import com.servicehub.paymentservice.entity.Payment;
 import com.servicehub.paymentservice.enums.PaymentStatus;
 import com.servicehub.paymentservice.mapper.PaymentMapper;
 import com.servicehub.paymentservice.repository.PaymentRepository;
+
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
-
+@Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PaymentServiceImpl implements PaymentService{
 
     private final BookingServiceClient bookingServiceClient;
@@ -21,7 +24,12 @@ public class PaymentServiceImpl implements PaymentService{
     private final PaymentRepository paymentRepository;
 
     @Override
+    @Transactional
     public PaymentResponse initiatePayment(PaymentRequest request) {
+
+        if (paymentRepository.existsByBookingId(request.bookingId())) {
+            throw new IllegalStateException("Payment already initiated or completed for bookingId: " + request.bookingId());
+        }
 
         BookingPaymentResponse bookingPaymentResponse = bookingServiceClient
                 .getBookingDetails(request.bookingId());
@@ -44,6 +52,7 @@ public class PaymentServiceImpl implements PaymentService{
     }
 
     @Override
+    @Transactional
     public PaymentResponse updatePaymentStatus(UpdateStatusRequest request, Long id) {
         Payment payment = paymentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Payment Details not Found"));

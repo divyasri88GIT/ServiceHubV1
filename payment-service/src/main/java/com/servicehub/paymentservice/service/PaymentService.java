@@ -4,9 +4,6 @@ import com.servicehub.paymentservice.dto.PaymentRequest;
 import com.servicehub.paymentservice.dto.PaymentResponse;
 import com.servicehub.paymentservice.dto.UpdateStatusRequest;
 
-import java.util.List;
-import java.util.Optional;
-
 public interface PaymentService {
 
     PaymentResponse initiatePayment(PaymentRequest request);
