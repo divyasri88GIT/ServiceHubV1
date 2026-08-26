@@ -30,15 +30,15 @@ public class ProviderServiceImpl implements ProviderService {
     private final AvailabilitySlotRepository availabilitySlotRepository;
 
     @Override
-    public ProviderResponse createProvider(String auth0Id, ProviderRequest request) {
+    public ProviderResponse createProvider(ProviderRequest request) {
 
         Provider provider = new Provider();
 
-        provider.setAuth0Id(auth0Id);
+        provider.setAuth0Id(request.auth0Id());
         provider.setBusinessName(request.businessName());
-        provider.setDescription(request.description());
-        provider.setExperienceYears(request.experienceYears());
 
+        provider.setDescription("test");
+        provider.setExperienceYears(0);
         provider.setRating(0.0);
         provider.setVerified(false);
         provider.setActive(true);
@@ -70,8 +70,8 @@ public class ProviderServiceImpl implements ProviderService {
                 .orElseThrow(() -> new RuntimeException("Provider not found"));
 
         provider.setBusinessName(request.businessName());
-        provider.setDescription(request.description());
-        provider.setExperienceYears(request.experienceYears());
+//        provider.setDescription(request.description());
+//        provider.setExperienceYears(request.experienceYears());
 
         Provider updated = providerRepository.save(provider);
 

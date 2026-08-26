@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface ProviderService {
 
-    ProviderResponse createProvider(String auth0Id, ProviderRequest request);
+    ProviderResponse createProvider(ProviderRequest request);
 
     ProviderResponse getProvider(Long id);
 

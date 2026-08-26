@@ -19,7 +19,7 @@ public class ProviderController {
 
     @PostMapping("/")
     public ProviderResponse createProvider(@RequestBody ProviderRequest request) {
-        return providerService.createProvider("auth0|demo-user", request);
+        return providerService.createProvider(request);
     }
 
     @GetMapping("/{id}")

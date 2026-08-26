@@ -1,8 +1,7 @@
 package com.servicehub.providerservice.dto;
 
 public record ProviderRequest(
-        String businessName,
-        String description,
-        Integer experienceYears
+        String auth0Id,
+        String businessName
 ) {
 }
