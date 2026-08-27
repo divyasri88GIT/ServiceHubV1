@@ -1,5 +1,7 @@
 package com.servicehub.authservice.controller;
 
+import com.servicehub.authservice.dto.LoginRequest;
+import com.servicehub.authservice.dto.LoginResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import jakarta.validation.Valid;
@@ -36,6 +38,13 @@ public class AuthController {
     {
         UserRegisterResponse response = auth0UserService.registerUser(request, roleName);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request)
+    {
+        LoginResponse response = auth0UserService.login(request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
 

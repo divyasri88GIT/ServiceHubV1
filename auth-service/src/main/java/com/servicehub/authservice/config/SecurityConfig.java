@@ -1,4 +1,4 @@
-package com.servicehub.authservice.security;
+package com.servicehub.authservice.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,7 +19,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register/**")
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register/**","/api/auth/login")
                         .permitAll()
                         .anyRequest()
                         .authenticated()

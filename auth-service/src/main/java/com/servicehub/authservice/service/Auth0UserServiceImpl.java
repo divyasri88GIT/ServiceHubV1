@@ -2,6 +2,8 @@ package com.servicehub.authservice.service;
 
 import com.servicehub.authservice.client.Auth0Client;
 import com.servicehub.authservice.client.ProviderServiceClient;
+import com.servicehub.authservice.dto.LoginRequest;
+import com.servicehub.authservice.dto.LoginResponse;
 import com.servicehub.authservice.dto.UserRegisterRequest;
 import com.servicehub.authservice.dto.UserRegisterResponse;
 import com.servicehub.authservice.entity.Role;
@@ -60,12 +62,13 @@ public class Auth0UserServiceImpl implements Auth0UserService {
         if ("PROVIDER".equalsIgnoreCase(roleName))
             providerServiceClient.createProvider(request, auth0Id);
 
-        // 4. OpenFeign Call for Provider
-//        if ("PROVIDER".equalsIgnoreCase(formattedRole)) {
-//            providerServiceClient.createProviderProfile(auth0Id, request);
-//        }
-
         return mapper.toResponse(user);
+    }
+
+    @Override
+    public LoginResponse login(LoginRequest request) {
+
+        return auth0Client.auth0Login(request);
     }
 
 //    private UserRegisterResponse createUser(Jwt jwt) {
