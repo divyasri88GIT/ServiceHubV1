@@ -13,6 +13,7 @@ import com.servicehub.providerservice.repository.CategoryRepository;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -187,5 +188,13 @@ public class ProviderServiceImpl implements ProviderService {
                 slotAvailability.getEndTime(),
                 slotAvailability.getAvailable());
 
+    }
+
+
+    @Cacheable(value = "providers", key = "#auth0Id")
+    @Override
+    public Provider getProviderByAuth0Id(String auth0Id) {
+        return providerRepository.findByAuth0Id(auth0Id)
+                .orElse(null);
     }
 }

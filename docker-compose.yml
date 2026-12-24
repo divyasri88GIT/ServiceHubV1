@@ -1,0 +1,62 @@
+
+services:
+
+  config-server:
+    image: servicehub-config:1.0
+    container_name: config-container
+    ports:
+      - "8888:8888"
+
+  discovery-service:
+    image: servicehub-discovery:1.0
+    container_name: discovery-container
+    ports:
+      - "8761:8761"
+    depends_on:
+      - config-server
+
+  gateway-service:
+    image: servicehub-gateway:1.0
+    container_name: gateway-container
+    ports:
+      - "8080:8080"
+    depends_on:
+      - config-server
+      - discovery-service
+
+  auth-service:
+    image: servicehub-auth:1.0
+    container_name: auth-container
+    ports:
+      - "8081:8081"
+    depends_on:
+       - config-server
+       - discovery-service
+
+  provider-service:
+    image: servicehub-provider:1.0
+    container_name: provider-container
+    ports:
+      - "8082:8082"
+    depends_on:
+      - config-server
+      - discovery-service
+
+  booking-service:
+    image: servicehub-booking:1.0
+    container_name: booking-container
+    ports:
+      - "8083:8083"
+    depends_on:
+      - config-server
+      - discovery-service
+
+  payment-service:
+    image: servicehub-payment:1.0
+    container_name: payment-container
+    ports:
+      - "8084:8084"
+    depends_on:
+      - config-server
+      - discovery-service
+

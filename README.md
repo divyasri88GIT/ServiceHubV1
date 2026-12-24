@@ -79,7 +79,7 @@ The project is being developed incrementally, starting with a complete **V1 end-
 | `auth-service`         | Auth0 integration and user synchronization        | ✅      |
 | `provider-service`     | Providers, categories, offerings and availability | ✅      |
 | `booking-service`      | Booking lifecycle                                 | ✅      |
-| `payment-service`      | Payment processing                                | ⏳      |
+| `payment-service`      | Payment processing                                | ✅      |
 | `review-service`       | Customer reviews                                  | ⏳      |
 | `notification-service` | Notifications                                     | ⏳      |
 
@@ -152,6 +152,13 @@ Successfully tested:
 * Booking confirmation
 * Price propagation from offering to booking
 
+- Microservices running on Kubernetes (`servicehub-dev` namespace).
+- End-to-end authentication flow working:
+  1. User logs in via `auth-service` using Auth0 credentials and receives a JWT token.
+  2. Authenticated requests with `Authorization: Bearer <TOKEN>` are sent to `provider-service`.
+  3. `provider-service` validates the JWT token and returns provider details from PostgreSQL.
+- Verified local testing via `kubectl port-forward`.
+
 Example successful booking:
 
     {
@@ -163,6 +170,7 @@ Example successful booking:
       "status": "CONFIRMED",
       "totalPrice": 500.0
     }
+
 
 ## Development Approach
 
@@ -181,8 +189,6 @@ Payment
 Review
   ↓
 Notification
-
-Focus: complete business workflow and service communication.
 
 ### Stage 2 — Distributed Integrations
 
@@ -266,7 +272,7 @@ This project is also being used to brush up skills...
 * [x] Auth Service
 * [x] Provider Service
 * [x] Booking Service
-* [ ] Payment Service
+* [x] Payment Service
 * [ ] Review Service
 * [ ] Notification Service
 * [ ] End-to-End Integration Testing
@@ -277,9 +283,9 @@ This project is also being used to brush up skills...
 * [ ] Kafka
 * [ ] Saga / Distributed Transactions
 * [ ] Caching
-* [ ] Docker
-* [ ] Kubernetes
-* [ ] JWT / RBAC
+* [x] Docker
+* [x] Kubernetes
+* [x] JWT / RBAC
 * [ ] Observability
 * [ ] Production hardening
 

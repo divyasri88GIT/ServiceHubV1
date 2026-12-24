@@ -1,0 +1,121 @@
+pipeline {
+    agent any
+
+    // 1. Parameterized Build: ఒకే file తో ఏ microservice నైనా build చేయవచ్చు
+    parameters {
+        choice(
+            name: 'SERVICE_NAME',
+            choices: ['auth-service', 'provider-service', 'booking-service', 'payment-service', 'gateway-service', 'discovery-service', 'config-server'],
+            description: 'choose microservice to Build & Deploy'
+        )
+        booleanParam(
+            name: 'SKIP_TESTS',
+            defaultValue: false,
+            description: 'Skip unit tests ?'
+        )
+    }
+
+    environment {
+        K8S_NAMESPACE = "servicehub-dev"
+        IMAGE_TAG     = "${BUILD_NUMBER}"
+    }
+
+    options {
+        timeout(time: 15, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        // 2. Parallel Stages: Build/Test మరియు Security/Quality checks ఒకేసారి
+        stage('Build & Quality Checks') {
+            parallel {
+                stage('Maven Build & Test') {
+                    steps {
+                        dir("${params.SERVICE_NAME}") {
+                            sh """
+                                set -e
+                                if [ "${params.SKIP_TESTS}" = "true" ]; then
+                                    ./mvnw clean package -DskipTests
+                                else
+                                    ./mvnw clean package
+                                fi
+                            """
+                        }
+                    }
+                }
+                stage('Static / Config Check') {
+                    steps {
+                        dir("${params.SERVICE_NAME}") {
+                            echo "Running lint/config validation for ${params.SERVICE_NAME}..."
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Credentials Binding: Docker Hub secrets
+        stage('Docker Build & Push') {
+            steps {
+                dir("${params.SERVICE_NAME}") {
+                    withCredentials([usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )]) {
+                        script {
+                            def shortName = params.SERVICE_NAME.replace('-service', '').replace('-server', '')
+                            env.FULL_IMAGE_NAME = "${DOCKER_USER}/servicehub-${shortName}:${IMAGE_TAG}"
+                        }
+                        sh '''
+                            set -e
+                            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                            docker build -t "$FULL_IMAGE_NAME" .
+                            docker push "$FULL_IMAGE_NAME"
+                        '''
+                    }
+                }
+            }
+        }
+
+        // 4. Conditional Execution ('when') + 5. Manual Approval ('input')
+        stage('Deploy to Kubernetes') {
+            when {
+                branch 'main'
+            }
+            input {
+                message "Deploy ${params.SERVICE_NAME}:${IMAGE_TAG} to ${K8S_NAMESPACE}?"
+                ok "Deploy"
+            }
+            steps {
+                withCredentials([file(credentialsId: 'kubeconfig-dev', variable: 'KUBECONFIG')]) {
+                    sh '''
+                        set -e
+                        kubectl set image deployment/"$SERVICE_NAME" \
+                          "$SERVICE_NAME"="$FULL_IMAGE_NAME" \
+                          -n "$K8S_NAMESPACE"
+                        kubectl rollout status deployment/"$SERVICE_NAME" -n "$K8S_NAMESPACE"
+                    '''
+                }
+            }
+        }
+    }
+
+    // 6. Post Actions
+    post {
+        success {
+            echo "${params.SERVICE_NAME} #${IMAGE_TAG} build & deploy Success!"
+        }
+        failure {
+            echo "${params.SERVICE_NAME} #${IMAGE_TAG} Failed. Check Logs."
+        }
+        always {
+            cleanWs()
+        }
+    }
+}

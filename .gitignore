@@ -104,9 +104,6 @@ $RECYCLE.BIN/
 # Application / Environment Secrets
 # ==========================================
 *.env
+**/*secret*.yml
 application-local.yml
 application-local.properties
-config-server/src/main/resources/config/auth-service.yml
-config-server/src/main/resources/config/provider-service.yml
-config-server/src/main/resources/config/booking-service.yml
-config-server/src/main/resources/config/payment-service.yml

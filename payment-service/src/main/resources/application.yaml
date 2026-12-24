@@ -3,5 +3,5 @@ spring:
     name: payment-service
 
   config:
-    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+    import: "configserver:${CONFIG_SERVER_URL:http://config-server:8888}"
 

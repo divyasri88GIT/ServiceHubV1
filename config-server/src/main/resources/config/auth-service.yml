@@ -1,0 +1,46 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5432/servicehub_auth
+    #url: jdbc:postgresql://localhost:5432/servicehub_auth
+    #username: "postgres"
+    #password: kubenetes secret
+  
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://${auth0.domain}/
+  jpa:
+     hibernate:
+       ddl-auto: validate
+       show-sql: false # Production లో logs పెరగకుండా ఉండటానికి false పెట్టడం మంచిది
+
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+     exposure:
+       include: "health,metrics,prometheus" # కేవలం అవసరమైనవి మాత్రమే Expose చేయాలి
+#   endpoint:
+#     health:
+#       show-details: when_authorized # Health details కూడా అందరికీ చూపించకుండా సెక్యూర్ చేయడం
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-service:8761/eureka
+      #defaultZone: http://localhost:8761/eureka
+
+# Auth0 Configuration (Regular Web Application Details)
+auth0:
+  domain: dev-u4hrzsmmp2bxfd6a.us.auth0.com  
+  client-id: HorqfN5lRdmQsat24qPgul3y15FB5juB       
+  #client-secret: kubernetes env
+  audience: servicehub-api
+
+  

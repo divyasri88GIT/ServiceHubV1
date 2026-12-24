@@ -1,6 +1,8 @@
 package com.servicehub.providerservice.service;
 
 import com.servicehub.providerservice.dto.*;
+import com.servicehub.providerservice.entity.Provider;
+import org.springframework.cache.annotation.Cacheable;
 
 import java.util.List;
 
@@ -24,4 +26,5 @@ public interface ProviderService {
 
     AvailabilityResponse getSlot(Long slotId);
 
+    Provider getProviderByAuth0Id(String auth0Id);
 }
