@@ -37,15 +37,22 @@ pipeline {
             parallel {
                 stage('Maven Build & Test') {
                     steps {
-                        dir("${params.SERVICE_NAME}") {
-                            sh """
-                                set -e
-                                chmod +x ./mvnw
-                                if [ "${params.SKIP_TESTS}" = "true" ]; then
-                                    ./mvnw clean package -DskipTests
-                                else
-                                    ./mvnw clean package
-                                fi
+                        dir("${params.SERVICE_NAME}") {    
+      
+				sh """
+   				 set -e
+   				 if [ -f "./.mvn/wrapper/maven-wrapper.properties" ]; then
+       				   chmod +x ./mvnw
+       				   MVN_CMD="./mvnw"
+   				 else
+   			           MVN_CMD="mvn"
+   				 fi
+
+  				 if [ "${params.SKIP_TESTS}" = "true" ]; then
+       				   \$MVN_CMD clean package -DskipTests
+  			         else
+                                   \$MVN_CMD clean package
+  				 fi
                             """
                         }
                     }
