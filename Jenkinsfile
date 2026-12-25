@@ -94,7 +94,12 @@ pipeline {
         // 4. Conditional Execution ('when') + 5. Manual Approval ('input' inside steps)
         stage('Deploy to Kubernetes') {
             when {
-                branch 'main'
+               expression {
+        return env.BRANCH_NAME == 'main' ||
+               env.GIT_BRANCH == 'main' ||
+               env.GIT_BRANCH == 'origin/main' ||
+               env.GIT_BRANCH?.endsWith('/main')
+    }
             }
             steps {
                 input message: "Deploy ${params.SERVICE_NAME}:${env.IMAGE_TAG} to ${env.K8S_NAMESPACE}?", ok: "Deploy"
