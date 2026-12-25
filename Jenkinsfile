@@ -1,17 +1,17 @@
 pipeline {
     agent any
 
-    // 1. Parameterized Build: ఒకే file తో ఏ microservice నైనా build చేయవచ్చు
+    // 1. Parameterized Build: build any microservice with one file
     parameters {
         choice(
             name: 'SERVICE_NAME',
             choices: ['auth-service', 'provider-service', 'booking-service', 'payment-service', 'gateway-service', 'discovery-service', 'config-server'],
-            description: 'choose microservice to Build & Deploy'
+            description: 'Choose microservice to Build & Deploy'
         )
         booleanParam(
             name: 'SKIP_TESTS',
             defaultValue: false,
-            description: 'Skip unit tests ?'
+            description: 'Skip unit tests?'
         )
     }
 
@@ -32,7 +32,7 @@ pipeline {
             }
         }
 
-        // 2. Parallel Stages: Build/Test మరియు Security/Quality checks ఒకేసారి
+        // 2. Parallel Stages: Build/Test and Security/Quality checks at a time
         stage('Build & Quality Checks') {
             parallel {
                 stage('Maven Build & Test') {
@@ -40,6 +40,7 @@ pipeline {
                         dir("${params.SERVICE_NAME}") {
                             sh """
                                 set -e
+                                chmod +x ./mvnw
                                 if [ "${params.SKIP_TESTS}" = "true" ]; then
                                     ./mvnw clean package -DskipTests
                                 else
