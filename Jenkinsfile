@@ -1,7 +1,7 @@
 pipeline {
     agent any
 
-    // 1. Parameterized Build: build any microservice with one file
+    // 1. Parameterized Build: ఒకే file తో ఏ microservice నైనా build చేయవచ్చు
     parameters {
         choice(
             name: 'SERVICE_NAME',
@@ -17,7 +17,7 @@ pipeline {
 
     environment {
         K8S_NAMESPACE = "servicehub-dev"
-        IMAGE_TAG     = "${BUILD_NUMBER}"
+        IMAGE_TAG     = "${env.BUILD_NUMBER}"
     }
 
     options {
@@ -32,7 +32,7 @@ pipeline {
             }
         }
 
-        // 2. Parallel Stages: Build/Test and Security/Quality checks at a time
+        // 2. Parallel Stages: Build/Test మరియు Static/Config checks ఒకేసారి
         stage('Build & Quality Checks') {
             parallel {
                 stage('Maven Build & Test') {
@@ -71,7 +71,7 @@ pipeline {
                     )]) {
                         script {
                             def shortName = params.SERVICE_NAME.replace('-service', '').replace('-server', '')
-                            env.FULL_IMAGE_NAME = "${DOCKER_USER}/servicehub-${shortName}:${IMAGE_TAG}"
+                            env.FULL_IMAGE_NAME = "${DOCKER_USER}/servicehub-${shortName}:${env.IMAGE_TAG}"
                         }
                         sh '''
                             set -e
@@ -84,16 +84,13 @@ pipeline {
             }
         }
 
-        // 4. Conditional Execution ('when') + 5. Manual Approval ('input')
+        // 4. Conditional Execution ('when') + 5. Manual Approval ('input' inside steps)
         stage('Deploy to Kubernetes') {
             when {
                 branch 'main'
             }
-            input {
-                message "Deploy ${params.SERVICE_NAME}:${IMAGE_TAG} to ${K8S_NAMESPACE}?"
-                ok "Deploy"
-            }
             steps {
+                input message: "Deploy ${params.SERVICE_NAME}:${env.IMAGE_TAG} to ${env.K8S_NAMESPACE}?", ok: "Deploy"
                 withCredentials([file(credentialsId: 'kubeconfig-dev', variable: 'KUBECONFIG')]) {
                     sh '''
                         set -e
@@ -110,10 +107,10 @@ pipeline {
     // 6. Post Actions
     post {
         success {
-            echo "${params.SERVICE_NAME} #${IMAGE_TAG} build & deploy Success!"
+            echo "${params.SERVICE_NAME} #${env.IMAGE_TAG} build & deploy Success!"
         }
         failure {
-            echo "${params.SERVICE_NAME} #${IMAGE_TAG} Failed. Check Logs."
+            echo "${params.SERVICE_NAME} #${env.IMAGE_TAG} Failed. Check Logs."
         }
         always {
             cleanWs()
